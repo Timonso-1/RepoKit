@@ -2,6 +2,9 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from rich.console import Console
+from rich.table import Table
+
 DEV_DIR = Path(r"C:\Users\Timon\Documents\Dev_Stuff")
 
 
@@ -15,20 +18,35 @@ class RepoStatus:
 
 
 def main():
-    print(f"Scanning {DEV_DIR} ...")
+    console = Console()
 
-    count = 0
+    with console.status(f"Scanning {DEV_DIR} ..."):
+        repos = [read_status(git_dir.parent) for git_dir in DEV_DIR.rglob(".git")]
 
-    for git_dir in DEV_DIR.rglob(".git"):
-        repo = git_dir.parent
-        status = read_status(repo)
-        print(
-            f"{status.path.relative_to(DEV_DIR)}  [{status.branch}]  "
-            f"{status.changed} changed  ↑{status.ahead} ↓{status.behind}"
+    table = Table(title="repokit")
+    table.add_column("Repository", style="cyan")
+    table.add_column("Branch", style="magenta")
+    table.add_column("Changed", justify="right")
+    table.add_column("↑", justify="right")
+    table.add_column("↓", justify="right")
+
+    for status in repos:
+        table.add_row(
+            str(status.path.relative_to(DEV_DIR)),
+            status.branch,
+            colorize(status.changed, "red"),
+            colorize(status.ahead, "yellow"),
+            colorize(status.behind, "red"),
         )
-        count += 1
 
-    print(f"\nFound {count} Git repositories.")
+    console.print(table)
+    console.print(f"\nFound {len(repos)} Git repositories.")
+
+
+def colorize(value: int, color: str) -> str:
+    if value > 0:
+        return f"[{color}]{value}[/{color}]"
+    return f"[dim]{value}[/dim]"
 
 
 def git(repo: Path, *args: str) -> str:
