@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repokit"
+version = "0.1.0"
+description = "Overview of all your Git repositories."
+requires-python = ">=3.12"
+dependencies = ["rich", "typer"]
+
+[project.scripts]
+repokit = "repokit:app"
+
+[tool.setuptools]
+py-modules = ["repokit"]
