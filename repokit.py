@@ -129,5 +129,13 @@ def dirty(path: Path = DEV_DIR):
     print_table(dirty_repos, path)
 
 
+@app.command()
+def ui(path: Path = DEV_DIR):
+    """Open the interactive dashboard."""
+    from repokit_tui import RepokitApp
+
+    RepokitApp(path).run()
+
+
 if __name__ == "__main__":
     app()
